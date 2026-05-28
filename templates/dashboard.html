@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>功能选择 - AI 玲源真天慧雅美紫</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover:not(.disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        .disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .tooltip {
+            position: relative;
+        }
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .tooltip:hover::after {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl">
+        <!-- 标题区域 -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">功能选择</h1>
+            <p class="text-white/80">请选择您要使用的功能</p>
+        </div>
+
+        <!-- 功能卡片区域 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- AI 对话 -->
+            <a href="{{ url_for('auth.chat') }}" 
+               class="card-hover bg-white rounded-2xl p-6 shadow-lg cursor-pointer">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-comments text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">AI 对话</h3>
+                    <p class="text-sm text-gray-500">多模型对话、记忆、提示词</p>
+                </div>
+            </a>
+
+            <!-- 知识库 -->
+            <a href="{{ url_for('rag.knowledge') }}" 
+               class="card-hover bg-white rounded-2xl p-6 shadow-lg cursor-pointer">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-book-open text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">知识库</h3>
+                    <p class="text-sm text-gray-500">文档上传、RAG问答</p>
+                </div>
+            </a>
+
+            <!-- 技能中心 -->
+            <a href="{{ url_for('skills') }}" 
+               class="card-hover bg-white rounded-2xl p-6 shadow-lg cursor-pointer">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-wrench text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">技能中心</h3>
+                    <p class="text-sm text-gray-500">实时搜索、数据库查询、文件分析</p>
+                </div>
+            </a>
+        </div>
+
+        <!-- 底部操作 -->
+        <div class="text-center mt-8">
+            <a href="{{ url_for('auth.logout') }}" class="text-white/80 hover:text-white transition-colors">
+                <i class="fa-solid fa-sign-out-alt mr-1"></i>退出登录
+            </a>
+        </div>
+    </div>
+
+    <!-- 开发中提示模态框 -->
+    <div id="modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl p-6 max-w-sm w-full mx-4 animate-fade-in">
+            <div class="text-center">
+                <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-wrench text-gray-500 text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">功能开发中</h3>
+                <p class="text-gray-500 mb-4">该功能正在开发中，敬请期待！</p>
+                <button id="close-modal" class="px-6 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                    确定
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 为禁用的卡片添加点击事件
+        document.querySelectorAll('.disabled').forEach(card => {
+            card.addEventListener('click', function() {
+                document.getElementById('modal').classList.remove('hidden');
+            });
+        });
+
+        // 关闭模态框
+        document.getElementById('close-modal').addEventListener('click', function() {
+            document.getElementById('modal').classList.add('hidden');
+        });
+
+        // 点击模态框背景关闭
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.add('hidden');
+            }
+        });
+    </script>
+
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.2s ease-out; }
+    </style>
+</body>
+</html>

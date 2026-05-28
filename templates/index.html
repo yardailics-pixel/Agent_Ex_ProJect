@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 玲源真天慧雅美紫</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#f3f4f6',
+                        secondary: '#e5e7eb',
+                        accent: '#3b82f6',
+                        dark: '#1f2937'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(-10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes fadeOut {
+                from { opacity: 1; }
+                to { opacity: 0; }
+            }
+            .animate-fade-in { animation: fadeIn 0.2s ease-out; }
+            .animate-fade-out { animation: fadeOut 0.3s ease-out; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <div class="flex h-screen overflow-hidden">
+        <!-- 左侧边栏 -->
+        <div id="sidebar" class="w-64 bg-white border-r border-gray-200 flex flex-col transition-all duration-300 ease-in-out">
+            <!-- 侧边栏头部 -->
+            <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+                <h1 class="text-lg font-semibold text-gray-800 sidebar-text">对话历史</h1>
+                <button id="toggle-sidebar" class="text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+            <!-- 历史对话列表 -->
+            <div class="flex-1 overflow-y-auto scrollbar-hide p-2">
+                <div class="space-y-1" id="chat-history-list">
+                </div>
+            </div>
+            <!-- 侧边栏底部 -->
+            <div class="p-4 border-t border-gray-200 flex flex-col gap-2">
+                <button id="batch-delete-btn" class="w-full flex items-center justify-center gap-2 bg-gray-200 hover:bg-red-500 hover:text-white text-gray-600 py-2 px-4 rounded-lg transition-colors opacity-50 cursor-not-allowed">
+                    <i class="fa fa-trash-o"></i>
+                    <span class="sidebar-text">批量删除</span>
+                    <span class="delete-count text-xs bg-gray-300 px-1.5 rounded">0</span>
+                </button>
+                <button id="new-chat-btn" class="w-full flex items-center justify-center gap-2 bg-primary hover:bg-secondary text-gray-700 py-2 px-4 rounded-lg transition-colors">
+                    <i class="fa fa-plus"></i>
+                    <span class="sidebar-text">新对话</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 右侧主区域 -->
+        <div class="flex-1 flex flex-col bg-gray-50">
+            <!-- 顶部用户信息栏 -->
+            <div class="p-4 border-b border-gray-200 bg-white flex justify-between items-center">
+                <div class="flex items-center gap-4">
+                    <div class="text-sm text-gray-600">
+                        <span>欢迎，{{ current_user.username }}</span>
+                        {% if current_user.role == 'admin' %}
+                        <span class="ml-2 px-2 py-0.5 bg-yellow-100 text-yellow-800 rounded-full text-xs">管理员</span>
+                        {% else %}
+                        <span class="ml-2 px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-xs">用户</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <select id="model-selector" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                            <option value="">加载模型中...</option>
+                        </select>
+                        <button id="refresh-models" class="text-gray-500 hover:text-accent" title="刷新模型列表">
+                            <i class="fa fa-refresh"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="memory-toggle" class="text-sm text-gray-600 hover:text-accent px-3 py-1 rounded-lg hover:bg-gray-100" title="记忆管理">
+                        <i class="fa fa-database"></i>
+                        <span class="ml-1">记忆</span>
+                    </button>
+                    <button id="prompt-toggle" class="text-sm text-gray-600 hover:text-accent px-3 py-1 rounded-lg hover:bg-gray-100" title="提示词管理">
+                        <i class="fa fa-file-text-o"></i>
+                        <span class="ml-1">提示词</span>
+                    </button>
+                    <button id="settings-toggle" class="text-sm text-gray-600 hover:text-accent px-3 py-1 rounded-lg hover:bg-gray-100" title="设置">
+                        <i class="fa fa-cog"></i>
+                    </button>
+                    {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('auth.admin') }}" class="text-sm text-gray-600 hover:text-accent px-3 py-1 rounded-lg hover:bg-gray-100">管理后台</a>
+                    {% endif %}
+                    <a href="{{ url_for('auth.logout') }}" class="text-sm text-gray-600 hover:text-accent px-3 py-1 rounded-lg hover:bg-gray-100">登出</a>
+                </div>
+            </div>
+
+            <!-- 对话气泡滚动区 -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-6" id="chat-container">
+                <div class="flex justify-center">
+                    <div class="bg-gray-200 text-gray-600 text-xs px-3 py-1 rounded-full">
+                        今天
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <div class="max-w-[80%] bg-accent text-white p-4 rounded-lg rounded-tl-none">
+                        <p>你好，我有一个关于 Python 的问题</p>
+                    </div>
+                </div>
+
+                <div class="flex">
+                    <div class="max-w-[80%] bg-white border border-gray-200 p-4 rounded-lg rounded-tr-none">
+                        <p>你好！我很乐意帮助你解决关于 Python 的问题。请问你具体想了解什么？</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <div class="max-w-[80%] bg-accent text-white p-4 rounded-lg rounded-tl-none">
+                        <p>如何使用列表推导式？</p>
+                    </div>
+                </div>
+
+                <div class="flex">
+                    <div class="max-w-[80%] bg-white border border-gray-200 p-4 rounded-lg rounded-tr-none">
+                        <p>列表推导式是 Python 中一种简洁创建列表的方法。它的基本语法是：</p>
+                        <pre class="bg-gray-100 p-2 rounded mt-2 text-sm">[表达式 for 变量 in 可迭代对象 if 条件]</pre>
+                        <p class="mt-2">例如，创建一个包含 1 到 10 平方的列表：</p>
+                        <pre class="bg-gray-100 p-2 rounded mt-2 text-sm">squares = [x**2 for x in range(1, 11)]</pre>
+                        <p class="mt-2">这相当于：</p>
+                        <pre class="bg-gray-100 p-2 rounded mt-2 text-sm">squares = []
+for x in range(1, 11):
+    squares.append(x**2)</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部输入区域 -->
+            <div class="p-4 border-t border-gray-200 bg-white">
+                <div class="max-w-3xl mx-auto">
+                    <form id="chat-form" class="flex gap-2">
+                        <input
+                            type="text"
+                            id="message-input"
+                            placeholder="输入你的问题..."
+                            class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
+                        >
+                        <button
+                            type="submit"
+                            class="bg-accent hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors"
+                        >
+                            <i class="fa fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/model-selector.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/prompt-manager.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/memory-manager.js') }}"></script>
+</body>
+</html>

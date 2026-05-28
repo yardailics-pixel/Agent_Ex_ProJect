@@ -1,0 +1,12 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+pymysql
+python-dotenv
+requests
+cryptography
+PyPDF2
+python-docx
+sentence-transformers
+torch
+numpy
